@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BookOpen, LogIn, LogOut, GraduationCap, Settings, Trash2, RotateCcw, ChevronDown, type LucideIcon } from 'lucide-react';
+import { App as CapacitorApp } from '@capacitor/app';
 import ConfirmModal from '@/components/ConfirmModal';
 import StickyHeader from '@/components/StickyHeader';
 import { AppHeaderProvider, type AppHeaderState } from '@/contexts/AppHeaderContext';
@@ -49,6 +50,33 @@ export default function AppShell({ activeTab, onTabChange, children }: AppShellP
   useAutoPickVoices();
   const hideChrome = pageHeader?.hideChrome ?? false;
 
+  // Telefonun sistem geri tuşu: aktif ekranda bir geri işlemi varsa onu yap;
+  // yoksa (ana sekmede) Android'in varsayılan davranışı (uygulamayı sonlandırma önerisi) izinli.
+  const backRef = useRef<(() => void) | null>(null);
+  backRef.current = pageHeader?.onBack ?? null;
+
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    void import('@capacitor/app').then(({ App }) => {
+      if (cancelled) return;
+      const listener = App.addListener('backButton', () => {
+        if (backRef.current) {
+          backRef.current();
+        } else {
+          // Ana sekmede geri basılırsa uygulamayı arka plana at (Android alışkanlığı:
+          // ana ekranda tekrar geri = çıkış).
+          void CapacitorApp.exitApp();
+        }
+      });
+      listener.then((handle) => { if (cancelled) { void handle.remove(); } else { cleanup = () => { void handle.remove(); }; } });
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
     const body = document.body;
@@ -88,7 +116,7 @@ export default function AppShell({ activeTab, onTabChange, children }: AppShellP
         className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden"
         aria-label="Ana menü"
       >
-        <div className="mx-auto grid min-h-12 max-w-md grid-cols-3 px-2 pb-[calc(env(safe-area-inset-bottom)+1px)]">
+        <div className="mx-auto grid min-h-12 max-w-md grid-cols-3 px-2 pb-[calc(var(--safe-area-inset-bottom)+1px)]">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (

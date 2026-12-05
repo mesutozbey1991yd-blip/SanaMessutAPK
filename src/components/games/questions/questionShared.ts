@@ -47,11 +47,14 @@ export function useSpokenFeedback(isSolved: boolean, text: string, language: Spe
   useEffect(() => {
     if (!isSolved) return;
     let isCurrent = true;
-    void speakRef.current(text, language).then(() => {
+    void speakRef.current(text, language);
+    // Konuşma süresi motor yanıtlı/isaretsiz de olabilir; kısa bir bekleme sonrası işaretle.
+    const timer = window.setTimeout(() => {
       if (isCurrent) setIsSpoken(true);
-    });
+    }, 1200);
     return () => {
       isCurrent = false;
+      window.clearTimeout(timer);
     };
   }, [isSolved, text, language]);
 

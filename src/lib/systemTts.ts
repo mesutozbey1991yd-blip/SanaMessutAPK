@@ -17,7 +17,7 @@ interface SystemTtsBridge {
 }
 
 function getBridge(): SystemTtsBridge | null {
-  if (checked) return bridgeAvailable ? (window as unknown as { SystemTts: SystemTtsBridge }).SystemTts : null;
+  if (checked) return bridgeAvailable ? ((window as unknown as { SystemTts?: SystemTtsBridge }).SystemTts ?? null) : null;
   checked = true;
   const candidate = (window as unknown as { SystemTts?: SystemTtsBridge }).SystemTts;
   if (candidate && typeof candidate.speak === 'function') {
@@ -26,7 +26,7 @@ function getBridge(): SystemTtsBridge | null {
   } else {
     bridgeAvailable = false;
   }
-  return bridgeAvailable ? candidate : null;
+  return bridgeAvailable && candidate ? candidate : null;
 }
 
 export function isSystemTtsAvailable(): boolean {

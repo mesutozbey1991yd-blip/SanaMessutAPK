@@ -57,7 +57,7 @@ export default function GameSession({ gameId, words, questionLibrary, onExit, on
 
   if (questionIndex >= questions.length) {
     return (
-      <div className="h-screen w-full overflow-y-auto overscroll-contain pb-24">
+      <div className="h-screen w-full overflow-y-auto overscroll-contain pb-24" style={{ paddingBottom: 'calc(var(--safe-area-inset-bottom) + 6rem)' }}>
         <GameResults
         title={definition.title}
         results={results}
@@ -94,7 +94,7 @@ export default function GameSession({ gameId, words, questionLibrary, onExit, on
           {renderQuestion(question, questionIndex, questionProps)}
         </div>
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-slate-200 bg-white/95 px-3 py-2 backdrop-blur sm:px-5">
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-slate-200 bg-white/95 px-3 py-2 backdrop-blur sm:px-5" style={{ paddingBottom: 'calc(var(--safe-area-inset-bottom) + 0.5rem)' }}>
         <button
           type="button"
           onClick={() => {
