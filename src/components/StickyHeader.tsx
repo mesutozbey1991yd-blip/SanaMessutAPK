@@ -10,7 +10,7 @@ interface StickyHeaderProps {
 
 export default function StickyHeader({ title, onBack, subtitle, right }: StickyHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md" style={{ paddingTop: 'var(--safe-area-inset-top)' }}>
       <div className="relative mx-auto flex h-12 max-w-6xl items-center gap-3 px-4 sm:h-14 sm:px-6">
         {onBack && (
           <button

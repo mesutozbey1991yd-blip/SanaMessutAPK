@@ -1,5 +1,7 @@
 export type SpeechLanguage = 'fi' | 'tr';
 
+import { isSystemTtsAvailable, systemSpeak, systemStopSpeech } from '@/lib/systemTts';
+
 const LANGUAGE_TAGS: Record<SpeechLanguage, string> = {
   fi: 'fi-FI',
   tr: 'tr-TR',
@@ -102,6 +104,25 @@ export function speak(text: string, { language, rate, voiceURI }: SpeakOptions):
     utterance.onerror = () => resolve();
     window.speechSynthesis.speak(utterance);
   });
+}
+
+// Köşeli arayüz: Android köprüsü varsa sistem TTS'i, yoksa web speech synthesis kullanılır.
+export function speakWithPreferredEngine(
+  text: string,
+  options: SpeakOptions,
+): Promise<void> {
+  if (isSystemTtsAvailable()) {
+    return systemSpeak(text, LANGUAGE_TAGS[options.language], options.rate);
+  }
+  return speak(text, options);
+}
+
+export function stopPreferredSpeech(): void {
+  if (isSystemTtsAvailable()) {
+    systemStopSpeech();
+    return;
+  }
+  stopSpeech();
 }
 
 export function stopSpeech(): void {

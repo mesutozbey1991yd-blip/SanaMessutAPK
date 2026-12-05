@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import { speak, stopSpeech, type SpeechLanguage } from '@/lib/speech';
+import { speakWithPreferredEngine, stopPreferredSpeech, type SpeechLanguage } from '@/lib/speech';
 import { getStoredSpeechSettings, useSpeechSettings } from '@/hooks/useSpeechSettings';
 
 interface SpeakButtonProps {
@@ -21,13 +21,13 @@ export default function SpeakButton({ text, language, label }: SpeakButtonProps)
   }, []);
 
   const handleClick = async () => {
-    stopSpeech();
+    stopPreferredSpeech();
     const runId = runRef.current + 1;
     runRef.current = runId;
     setIsSpeaking(true);
     const currentSettings = getStoredSpeechSettings(settings);
     try {
-      await speak(text, {
+      await speakWithPreferredEngine(text, {
         language,
         rate: currentSettings.rate,
         voiceURI: language === 'fi' ? currentSettings.fiVoiceURI : currentSettings.trVoiceURI,

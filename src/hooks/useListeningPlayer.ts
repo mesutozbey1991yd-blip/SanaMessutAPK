@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { buildSpeechSteps, type ListeningSettings } from '@/lib/listening';
-import { speak, stopSpeech } from '@/lib/speech';
+import { speakWithPreferredEngine, stopPreferredSpeech } from '@/lib/speech';
 import type { Word } from '@/lib/vocabulary';
 import { getStoredSpeechSettings, useSpeechSettings } from '@/hooks/useSpeechSettings';
 
@@ -34,7 +34,7 @@ export function useListeningPlayer(queue: Word[], settings: ListeningSettings, o
           await wait(step.seconds * 1000);
         } else {
           const currentSpeech = getStoredSpeechSettings(speech);
-          await speak(step.text, {
+          await speakWithPreferredEngine(step.text, {
             language: step.language,
             rate: currentSpeech.rate,
             voiceURI: step.language === 'fi' ? currentSpeech.fiVoiceURI : currentSpeech.trVoiceURI,
@@ -56,7 +56,7 @@ export function useListeningPlayer(queue: Word[], settings: ListeningSettings, o
 
     return () => {
       cancelled = true;
-      stopSpeech();
+      stopPreferredSpeech();
     };
   }, [isPlaying, index, queue, lastIndex, settings, speech, resumeKey, onQueueFinished]);
 
